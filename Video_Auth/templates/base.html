@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Video Auth{% endblock %}</title>
+
+  <!-- Tailwind CDN (for development/demo) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Optional tiny favicon -->
+  <link rel="icon" href="data:,">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+  <!-- NAVBAR -->
+  <header class="bg-white shadow">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-3">
+          <a href="{% url 'video_list' %}" class="text-xl font-semibold text-orange-500">Video_Auth</a>
+          <p class="text-sm text-slate-500 hidden sm:inline">SHA-256 based duplicate checker</p>
+        </div>
+
+        <nav class="flex items-center space-x-3">
+          <a href="{% url 'video_list' %}" class="px-3 py-2 rounded hover:bg-slate-100">My Videos</a>
+          <a href="{% url 'upload_video' %}" class="px-3 py-2 rounded hover:bg-slate-100">Upload</a>
+
+          {% if user.is_authenticated %}
+            <span class="px-3 py-2 text-sm text-slate-600 hidden sm:inline">Hi, {{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="px-3 py-2 rounded bg-red-50 text-red-600 hover:bg-red-100">Logout</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="px-3 py-2 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Log in</a>
+            <a href="{% url 'register' %}" class="px-3 py-2 rounded bg-orange-50 text-orange-700 hover:bg-orange-100">Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    {% if messages %}
+      <div class="space-y-2 mb-4">
+        {% for message in messages %}
+          <div class="rounded p-3 text-sm {% if message.tags %} {% if 'error' in message.tags %}bg-red-50 text-red-700{% elif 'success' in message.tags %}bg-green-50 text-green-700{% else %}bg-slate-50 text-slate-700{% endif %}{% else %}bg-slate-50 text-slate-700{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}
+    <!-- page content -->
+    {% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-sm text-slate-500">
+      <div class="flex justify-between items-center">
+        <div>© {{ now|date:"Y" }} Video_Auth - Ujjwal Kushwaha (CS33)</div>
+        <div>Built with Django & Tailwind</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
